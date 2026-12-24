@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maachis matchbox game</title>
+<meta name="claude:search" content="Maachis is a phone arcade game: a WarioWare-style pack of twenty five-second Indian microgames, each one a vintage matchbox label that comes alive while a match burns down. Dodge the flying chappal, honk the cow off the road, pour cutting chai, cut a rival kite. Bold flat colours, a flame-combed rooster and tabla sounds. It has an endless mode that speeds up, five boxes with stars, a daily box, pass and play for two to four people, and an album of sixty labels to collect.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2231a">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root { --red: #e2231a; --yel: #ffc70f; --blu: #1d57ad; --sky: #1fa9c9; --navy: #1d1f5c; --pink: #ee4a86; --org: #f57c1f; --mar: #94231f; --pap: #fdf7e8; --blk: #17110d; --side: #4a2417; --edge: 3px 0 var(--blk), -3px 0 var(--blk), 0 3px var(--blk), 0 -3px var(--blk), 2px 2px var(--blk), -2px 2px var(--blk), 2px -2px var(--blk), -2px -2px var(--blk), 5px 5px var(--blk); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--red); color: var(--blk); font: 500 1.125rem/1.35 Khand, sans-serif; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; font: inherit; list-style: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 4px solid var(--pap); outline-offset: 2px; box-shadow: 0 0 0 2px var(--blk); }
+
+#stage { position: relative; height: 100%; max-width: 30rem; margin: 0 auto; overflow: hidden; background: var(--red); }
+#play { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+@media (min-width: 31rem) { #stage { box-shadow: 0 0 0 4px var(--blk); } }
+
+.icon { width: 2.75rem; height: 2.75rem; padding: 0; border: 3px solid var(--blk); border-radius: .4rem; background: var(--pap); display: grid; place-items: center; flex: none; }
+.icon svg { width: 1.5rem; height: 1.5rem; }
+svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#pause { position: absolute; top: .5rem; right: .5rem; }
+
+/* A button is a small matchbox: the label on top, the striking side below. */
+.btn { --ink: var(--yel); display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.5rem; padding: .35rem 1rem .95rem; border: 3px solid var(--blk); border-radius: .4rem; background: linear-gradient(var(--ink) calc(100% - .7rem), var(--blk) 0 calc(100% - .52rem), var(--side) 0); font-weight: 700; font-size: 1.45rem; line-height: 1.1; }
+.btn:active { background: linear-gradient(var(--ink) calc(100% - .35rem), var(--blk) 0 calc(100% - .17rem), var(--side) 0); padding: .6rem 1rem .7rem; }
+.btn.dark { color: var(--pap); }
+.btn:disabled { --ink: #cfc4ac; color: #5d5445; cursor: default; }
+
+/* Home */
+#home { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+#home > * { pointer-events: auto; }
+#nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; padding: .1rem .5rem .7rem; }
+#nav .btn { flex-direction: column; gap: .1rem; padding: .35rem 0 .95rem; font-size: clamp(.875rem, 4.5vw, 1.1rem); white-space: nowrap; }
+#nav canvas { width: 3.75rem; height: 2.75rem; }
+#strike { --h: clamp(6rem, 17%, 8.25rem); height: var(--h); border: 0; background: none; touch-action: none; }
+#strike:focus-visible { outline-offset: -10px; }
+#sound { position: absolute; right: .5rem; bottom: .5rem; }
+[aria-pressed="false"] .on, [aria-pressed="true"] .off { display: none; }
+@media (max-height: 34rem) { #nav canvas { display: none; } #nav .btn { min-height: 3rem; padding-top: .5rem; } }
+
+/* Panels */
+.panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg, var(--sky)); display: flex; flex-direction: column; }
+.panel > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; padding: .5rem; background: var(--bg, var(--sky)); border-bottom: 3px solid var(--blk); }
+.panel h2 { font: 400 2.2rem/1.1 Shrikhand, serif; color: var(--yel); text-shadow: var(--edge); }
+.panel header .tag { margin-left: auto; }
+.tag { padding: .15rem .6rem; border: 3px solid var(--blk); border-radius: .3rem; background: var(--pap); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+.lead { padding: .85rem 1rem .25rem; color: var(--blk); font-weight: 700; font-size: 1.2rem; line-height: 1.25; }
+
+#boxlist { padding: .6rem .75rem 1.5rem; display: grid; gap: .75rem; }
+.mbox { display: grid; grid-template-columns: clamp(5rem, 28vw, 7rem) minmax(0, 1fr); border: 3px solid var(--blk); border-radius: .4rem; background: var(--pap); overflow: hidden; }
+.mbox > canvas { width: 100%; height: 100%; min-height: 7.5rem; object-fit: cover; border-right: 3px solid var(--blk); display: block; }
+.mbox h3 { padding: .3rem .7rem 0; font: 400 1.6rem/1.2 Shrikhand, serif; }
+.mbox h3 small { font: 700 1.1rem Khand, sans-serif; margin-left: .3rem; }
+.mbox > div { display: flex; flex-direction: column; justify-content: center; }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding: .35rem .6rem .6rem; }
+.tier { min-height: 4rem; padding: .25rem 0; border: 3px solid var(--blk); border-radius: .3rem; background: var(--yel); font-weight: 700; font-size: 1.15rem; line-height: 1.15; display: grid; place-items: center; align-content: center; gap: .15rem; }
+.tier:nth-child(2) { background: var(--org); } .tier:nth-child(3) { background: var(--red); color: var(--pap); }
+.tier:disabled { background: #e6dcc5; color: #6b6151; cursor: default; }
+.stars { display: flex; gap: .1rem; } .stars svg { width: clamp(.85rem, 4.4vw, 1.1rem); height: 1.1rem; stroke: var(--blk); stroke-width: 2; fill: var(--pap); } .stars .got { fill: var(--blk); }
+.tier svg.lock { width: 1.25rem; height: 1.25rem; }
+
+.set { padding: .75rem .75rem .25rem; } .set:last-child { padding-bottom: 1.5rem; }
+.set h3 { font-weight: 700; font-size: 1.3rem; line-height: 1.5; }
+.row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.lab { padding: 0; border: 0; background: none; display: block; width: 100%; }
+.lab canvas { display: block; width: 100%; aspect-ratio: 2/3; }
+.lab:active canvas { transform: translateY(2px); }
+.pips { display: flex; justify-content: center; gap: .25rem; padding: .3rem 0 .15rem; } .pips i { width: .7rem; height: .7rem; border: 2px solid var(--blk); background: none; } .pips .p0 { background: var(--red); } .pips .p1 { background: #8fd3c7; } .pips .p2 { background: #ff2f6d; }
+
+dialog { width: min(24rem, calc(100vw - 1.5rem)); max-height: calc(100% - 1rem); padding: 0; border: 4px solid var(--blk); border-radius: .5rem; background: var(--pap); color: var(--blk); overflow: auto; }
+dialog::backdrop { background: rgba(23, 17, 13, .72); }
+.stack { display: grid; gap: .65rem; padding: 1rem; }
+dialog h2 { font: 400 2.3rem/1.05 Shrikhand, serif; }
+#lab .stack { justify-items: center; text-align: center; position: relative; }
+#lab .icon { position: absolute; top: .6rem; right: .6rem; }
+#lab .stack > canvas { width: min(12.5rem, 34vh, 100% - 7rem); aspect-ratio: 2/3; }
+.eds { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; width: 100%; }
+.eds button { min-height: 2.9rem; padding: .1rem; border: 3px solid var(--blk); border-radius: .3rem; background: #efe6d3; font-weight: 700; font-size: 1.05rem; line-height: 1.1; } .eds [aria-pressed="true"] { background: var(--yel); }
+#labnote { font-size: 1.15rem; min-height: 3.1em; }
+
+/* Results, today's box, pass and play */
+.mid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: .8rem; padding: 1rem; }
+.card { position: relative; border: 4px solid var(--blk); border-radius: .3rem; background: var(--pap); padding: 1.1rem 1rem 1rem; text-align: center; outline: 2px solid var(--blk); outline-offset: -11px; }
+.card h2 { font: 400 clamp(2.4rem, 13vw, 3.4rem)/1 Shrikhand, serif; color: var(--red); text-shadow: var(--edge); }
+.card .big { font: 400 clamp(5rem, 28vw, 8rem)/1 Shrikhand, serif; color: var(--yel); text-shadow: 5px 0 var(--blk), -5px 0 var(--blk), 0 5px var(--blk), 0 -5px var(--blk), 4px 4px var(--blk), -4px 4px var(--blk), 4px -4px var(--blk), -4px -4px var(--blk), 9px 9px var(--blk); }
+.card p, .lead, #labnote { text-wrap: balance; }
+.card p { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
+.card .stars { justify-content: center; gap: .4rem; padding: .7rem 0 .5rem; } .card .stars svg { width: 4rem; height: 4rem; stroke-width: 1.6; } .card .stars .got { fill: var(--yel); }
+.won { display: flex; justify-content: center; gap: .5rem; padding-top: .7rem; } .won canvas { flex: 0 1 3.6rem; min-width: 0; aspect-ratio: 2/3; }
+.flames { width: 100%; max-width: 20rem; aspect-ratio: 20/5; margin: .4rem auto 0; display: block; }
+.seats { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .5rem; } .seats li { padding: .1rem .6rem; border: 3px solid var(--blk); border-radius: .3rem; background: var(--pap); font-weight: 700; } .seats .now { background: var(--yel); } .seats .gone { opacity: .55; text-decoration: line-through; }
+#handart { width: 100%; max-width: 15rem; aspect-ratio: 15/9; margin: 0 auto; display: block; }
+#passart { width: 100%; aspect-ratio: 5/2; margin: 0 auto .6rem; display: block; }
+#shown { width: 100%; font: 500 1.05rem/1.3 Khand, sans-serif; border: 3px solid var(--blk); padding: .5rem; resize: none; user-select: text; -webkit-user-select: text; }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14 5 7 12l7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4l-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></symbol>
+</svg>
+
+<main id="stage">
+  <canvas id="play" aria-hidden="true"></canvas>
+  <p id="say" class="sr" aria-live="polite"></p>
+  <button id="pause" class="icon" aria-label="Pause" hidden><svg><use href="#i-pause"/></svg></button>
+
+  <section id="home">
+    <h1 class="sr">Maachis</h1>
+    <button class="icon" id="sound" data-sound aria-pressed="true" aria-label="Sound"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button>
+    <nav id="nav">
+      <button class="btn" data-go="boxes"><canvas width="180" height="132" aria-hidden="true"></canvas>Boxes</button>
+      <button class="btn" data-go="album"><canvas width="180" height="132" aria-hidden="true"></canvas>Album</button>
+      <button class="btn" data-go="today"><canvas width="180" height="132" aria-hidden="true"></canvas>Today</button>
+      <button class="btn" data-go="pass"><canvas width="180" height="132" aria-hidden="true"></canvas>Pass &amp; play</button>
+    </nav>
+    <button id="strike" aria-label="Strike the match and play"></button>
+  </section>
+
+  <section id="boxes" class="panel" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Boxes</h2><span class="tag" id="allstars"></span></header>
+    <p class="lead">Eight labels to a box. Clear it with a match to spare.</p>
+    <ol id="boxlist"></ol>
+  </section>
+
+  <section id="album" class="panel" style="--bg: var(--org)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Album</h2><span class="tag" id="have"></span></header>
+    <div id="sets"></div>
+  </section>
+
+  <section id="today" class="panel" style="--bg: var(--blu)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Today&rsquo;s box</h2></header>
+    <div class="mid">
+      <div class="card">
+        <p id="daydate"></p>
+        <h2 id="dayhead"></h2>
+        <canvas class="flames" id="dayrow" width="800" height="200" aria-hidden="true"></canvas>
+        <p id="daytext"></p>
+        <div class="won" id="daywon"></div>
+      </div>
+      <button class="btn" id="dayplay">Open the box</button>
+      <button class="btn" id="daycopy">Copy result</button>
+      <textarea id="shown" rows="3" readonly aria-label="Your result" hidden></textarea>
+    </div>
+  </section>
+
+  <section id="pass" class="panel" style="--bg: var(--pink)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Pass &amp; play</h2></header>
+    <div class="mid">
+      <div class="card"><canvas id="passart" width="900" height="360" aria-hidden="true"></canvas><p>One phone, three matches each. Play a label, pass the phone. The last one with a match wins.</p></div>
+      <button class="btn" data-players="2">2 players</button>
+      <button class="btn" data-players="3">3 players</button>
+      <button class="btn" data-players="4">4 players</button>
+    </div>
+  </section>
+
+  <section id="hand" class="panel" hidden>
+    <div class="mid">
+      <div class="card"><p id="handwhy">Pass the phone to</p><h2 id="handname"></h2><canvas id="handart" width="600" height="360" aria-hidden="true"></canvas></div>
+      <ol class="seats" id="seats"></ol>
+      <button class="btn" id="handgo">Strike</button>
+      <button class="btn" data-go="home" style="--ink: var(--pap)">Stop playing</button>
+    </div>
+  </section>
+
+  <section id="end" class="panel" style="--bg: var(--red)" hidden>
+    <div class="mid">
+      <div class="card">
+        <h2 id="endhead"></h2>
+        <p class="big" id="endbig"></p>
+        <div class="stars" id="endstars"></div>
+        <p id="endtext"></p>
+        <div class="won" id="endwon"></div>
+      </div>
+      <button class="btn" id="endone"></button>
+      <button class="btn" id="endtwo"></button>
+      <button class="btn" id="endhome" style="--ink: var(--pap)"></button>
+    </div>
+  </section>
+</main>
+
+<dialog id="lab" aria-labelledby="labname">
+  <div class="stack">
+    <button class="icon" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <canvas id="labart" width="540" height="810" aria-hidden="true"></canvas>
+    <h2 id="labname"></h2>
+    <p id="labnote"></p>
+    <div class="eds" id="labeds"></div>
+    <button class="btn" id="labplay">Practise five</button>
+  </div>
+</dialog>
+
+<dialog id="wait" aria-labelledby="waithead">
+  <div class="stack">
+    <h2 id="waithead">Ruko!</h2>
+    <p>Paused. This label will start again from the top.</p>
+    <button class="btn" id="waitgo">Continue</button>
+    <button class="btn" data-sound aria-pressed="true" style="--ink: var(--pap)"><span class="on">Sound is on</span><span class="off">Sound is off</span></button>
+    <button class="btn" id="waitquit" style="--ink: var(--pap)">Quit</button>
+  </div>
+</dialog>
+
+<script src="js/games.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/art-1.js"></script>
+<script src="js/art-2.js"></script>
+<script src="js/label.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/screens.js"></script>
+</body>
+</html>
