@@ -4,6 +4,7 @@
 // Every reel is played on a 360×560 field, and time is counted in beats of the song.
 //   beats           how long the reel lasts: a number, or a function of the state
 //   make(r,lv,sec)  a new round. r() is random 0..1, lv is 1..3, sec is seconds per beat
+//                   (Games.make also takes hurry: 1, or less deep into an endless run)
 //   step(s,d)       runs every frame; d is the beats since the last one
 //   down/move/up    the finger, in field coordinates
 //   over(s)         time is up: return true if that is a win
@@ -36,7 +37,9 @@
   const lose = s => finish(s, 'lose');
 
   // So many beats, but never less time than a person needs, however fast the song gets.
-  const slack = (beats, secs, sec) => Math.max(beats, secs / sec);
+  // Deep into an endless run even that gives way (hurry), or a good player would never lose.
+  let hurry = 1;
+  const slack = (beats, secs, sec) => Math.max(beats, secs * hurry / sec);
   // A stroke of `far` pixels one way. Come back a little and you can go again without lifting.
   function stroke(s, v, far, back) {
     if (s.from === null || s.from === undefined) return false;
@@ -302,19 +305,19 @@
     },
   };
 
-  function make(id, r, lv, sec) {
-    const s = Object.assign(RULES[id].make(r, lv, sec), { id, lv, sec, b: 0, fx: [], end: null, eb: 0 });
+  function make(id, r, lv, sec, rush = 1) {
+    hurry = rush; const s = Object.assign(RULES[id].make(r, lv, sec), { id, lv, sec, rush, b: 0, fx: [], end: null, eb: 0 });
     const n = RULES[id].beats; s.beats = typeof n === 'function' ? n(s) : n;
     if (RULES[id].step) RULES[id].step(s, 0);
     return s;
   }
   function tick(s, d) {
-    if (s.end) s.eb += d;
+    hurry = s.rush; if (s.end) s.eb += d;
     s.b += d;
     if (RULES[s.id].step && !s.end) RULES[s.id].step(s, d);
     if (!s.end && s.b >= s.beats) RULES[s.id].over && RULES[s.id].over(s) ? win(s) : lose(s);
   }
-  function touch(s, kind, x, y) { if (!s.end && RULES[s.id][kind]) RULES[s.id][kind](s, x, y); }
+  function touch(s, kind, x, y) { hurry = s.rush; if (!s.end && RULES[s.id][kind]) RULES[s.id][kind](s, x, y); }
 
   const api = { W, H, RULES, FLAGS, LANES, make, tick, touch, rng, btw, pick, shuffle, clamp, dist };
   if (typeof module !== 'undefined') module.exports = api; else root.Games = api;

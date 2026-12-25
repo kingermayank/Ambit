@@ -12,6 +12,8 @@
 
   const speedAt = n => Math.min(TOP, Math.round((1 + 0.1 * Math.floor(n / STEP)) * 10) / 10);
   const levelAt = n => (n < 7 ? 1 : n < 18 ? 2 : 3);
+  // Every reel promises at least the time a person needs. From here on the promise shrinks, so that every run ends.
+  const RUSH = 25, rushAt = n => (n < RUSH ? 1 : Math.max(0.3, Math.round((0.965 - 0.035 * Math.floor((n - RUSH) / STEP)) * 1000) / 1000));
   // It is 2:07 in the morning, and every reel takes three more minutes of your sleep.
   function clockAt(n) { const m = 127 + n * 3, h = Math.floor(m / 60) % 24; return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; }
 
@@ -104,8 +106,8 @@
   function next(run) {
     let c;
     if (run.list) c = Object.assign({}, run.list[run.n]);
-    else if (run.kind === 'pass') c = { id: run.deal(), lv: run.round < 3 ? 1 : run.round < 6 ? 2 : 3, speed: Math.min(TOP, 1 + run.round * 0.08) };
-    else c = { id: run.deal(), lv: levelAt(run.n), speed: speedAt(run.n) };
+    else if (run.kind === 'pass') c = { id: run.deal(), lv: run.round < 3 ? 1 : run.round < 6 ? 2 : 3, speed: Math.min(TOP, 1 + run.round * 0.12), rush: Math.max(0.3, 1 - 0.05 * Math.max(0, run.round - 4)) };
+    else c = { id: run.deal(), lv: levelAt(run.n), speed: speedAt(run.n), rush: rushAt(run.n) };
     if (c.seed === undefined) c.seed = Math.floor(run.r() * 2 ** 31);
     return (run.now = c);
   }
@@ -115,7 +117,7 @@
     run.n++; run.res += won ? '1' : '0'; if (won) { run.score++; run.row++; const b = LISTS.find(b => b.has.includes(id)).id; run.wins[b] = (run.wins[b] || 0) + 1; } else { run.row = 0; run.last = id; }
     if (run.kind === 'endless') {
       if (!won) run.lives--; else if (run.row % 10 === 0 && run.lives < run.max) { run.lives++; ev.bonus = true; }
-      run.over = run.lives <= 0; ev.faster = !run.over && speedAt(run.n) > speedAt(run.n - 1);
+      run.over = run.lives <= 0; ev.faster = !run.over && run.n % STEP === 0;
     } else if (run.kind === 'list') { if (!won) run.lives--; run.over = run.lives <= 0 || run.n >= run.list.length; run.passed = run.lives > 0 && run.n >= run.list.length; run.stars = run.passed ? stars(run.max - run.lives) : 0; }
     else if (run.kind === 'daily' || run.kind === 'practice') run.over = run.n >= run.list.length;
     else if (run.kind === 'pass') pass(run, won, ev);
@@ -141,6 +143,6 @@
     return save;
   }
 
-  const api = { LIVES, STEP, TIERS, PLAYERS, NEED, STARTERS, speedAt, levelAt, clockAt, fresh, mend, has, count, record, stars, open, dayKey, before, daily, finishDay, streak, dayText, verdict, runText, dealer, start, next, book, revive, settle };
+  const api = { LIVES, STEP, TIERS, PLAYERS, NEED, STARTERS, speedAt, levelAt, rushAt, clockAt, fresh, mend, has, count, record, stars, open, dayKey, before, daily, finishDay, streak, dayText, verdict, runText, dealer, start, next, book, revive, settle };
   if (node) module.exports = api; else root.Core = api;
 })(typeof self !== 'undefined' ? self : this);

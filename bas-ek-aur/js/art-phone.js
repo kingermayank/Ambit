@@ -26,7 +26,7 @@
     col: '#1f1a4a',
     back(s, v) { wall(v, '#221a52'); for (let i = 0; i < 26; i++) circ(v.l + ((i * 97) % (v.r - v.l)), v.t + ((i * 61) % Math.max(60, v.b - v.t)), 2 + i % 3, '#3a2f7c'); rect(v.l - 2, 500, v.r - v.l + 4, v.b, 0, '#8d5a3a'); rect(v.l - 2, 494, v.r - v.l + 4, 10, 0, '#b0764d'); },
     draw(s, t, v) {
-      const on = s.q === 1 && !s.end, won = s.end === 'win', lost = s.end === 'lose', near = s.q > 0.02 && !s.end, live = on || won || (near && sin(t * 38) > 1 - s.q * 1.6), a = s.a * PI / 180, hold = won ? 1 : lost ? 0 : s.got;
+      const on = s.q === 1 && !s.end, won = s.end === 'win', lost = s.end === 'lose', near = s.q > 0.02 && !s.end, live = on || won || (near && !A.calm() && sin(t * 15) > 1 - s.q * 1.6), a = s.a * PI / 180, hold = won ? 1 : lost ? 0 : s.got;
       if (live) within(() => K.c.rect(v.l, v.t, v.r - v.l, 494 - v.t), () => sun(v, 180, 182, 14, won ? '#3a2f86' : '#322a72', t * 0.3));
       at(66, 330 - bump(s) * 2, () => cut('hb' + (won ? 2 : lost ? 3 : near ? 1 : 0), [-90, -100, 90, 176], () => { bust({ col: I.firozi, wear: 'hoodie' }); head(who('aru', { eyes: won ? 'happy' : lost ? 'dead' : 'wide', look: [1, -0.6], mouth: won ? 'grin' : lost ? 'wobble' : near ? 'grit' : 'o', brow: -1, sweat: won ? 0 : 0.5, bags: true })); }), -0.05, 0.9);
       at(180, 314, () => cut('plug', [-34, -34, 34, 60], plug), -a * 0.16);

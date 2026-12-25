@@ -35,7 +35,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; 
 .btn { --col: var(--haldi); display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.4rem; padding: .35rem 1rem; border: 4px solid var(--pap); border-radius: 1.2rem; background: var(--col); box-shadow: 0 5px 0 var(--shade); font-weight: 800; font-size: 1.3rem; line-height: 1.1; }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--shade); }
 .btn.main { --col: var(--rani); color: var(--pap); font: 400 2rem/1 Modak, sans-serif; padding-top: .6rem; }
-.btn.plain { --col: var(--pap); }
+.btn.plain { --col: var(--pap); } .btn svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .two .btn { font-size: 1.1rem; min-height: 3rem; } .two .btn:only-child, .two [hidden] + .btn { grid-column: 1 / -1; }
 
 /* Home: the cover is one big button, with a tab bar under it like any app's */
@@ -51,8 +51,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; 
 /* Panels */
 .panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg, var(--firozi)); display: flex; flex-direction: column; }
 .panel > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .6rem .6rem .5rem; background: var(--bg, var(--firozi)); }
-.panel header h2 { font: 400 2.1rem/1 Modak, sans-serif; color: var(--rani); text-shadow: var(--cut); padding: .3rem 0 0 .2rem; }
-.tag { margin-left: auto; padding: .1rem .7rem; border-radius: 2rem; background: var(--pap); font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+.panel header h2 { font: 400 clamp(1.6rem, 8.6vw, 2.1rem)/1 Modak, sans-serif; color: var(--rani); text-shadow: var(--cut); padding: .3rem 0 0 .2rem; }
+.tag { margin-left: auto; padding: .1rem .7rem; border-radius: 2rem; background: var(--pap); font-weight: 800; font-size: clamp(.875rem, 4.4vw, 1.05rem); white-space: nowrap; }
 .lead { padding: 0 1rem .3rem; font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-wrap: balance; }
 
 #playlists { padding: .5rem .75rem 1.5rem; display: grid; gap: .8rem; }
@@ -83,6 +83,7 @@ dialog .btn { border-color: #efe9f4; }
 
 /* Today, friends, results */
 .mid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: .75rem; padding: .75rem 1rem 1rem; }
+.acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 .card { background: var(--pap); border-radius: 1.6rem; box-shadow: 0 6px 0 var(--shade); padding: 1.1rem 1rem 1rem; text-align: center; }
 .card h2 { font: 400 clamp(2.5rem, 13vw, 3.4rem)/1 Modak, sans-serif; color: var(--rani); padding-top: .2em; }
 .card p { font-weight: 700; font-size: 1.2rem; line-height: 1.25; text-wrap: balance; }
@@ -99,11 +100,23 @@ dialog .btn { border-color: #efe9f4; }
 .glass canvas.face { position: absolute; inset: 0; width: 100%; height: 100%; }
 .glass > :not(canvas) { position: relative; }
 .glass h2 { font: 400 1.9rem/1 Modak, sans-serif; padding-top: .3rem; }
-.glass .big { margin-left: 46%; }
-.glass .big { font: 400 clamp(5rem, 17vh, 8.4rem)/.86 Modak, sans-serif; color: var(--haldi); padding-top: .16em; }
+.glass .big { font: 400 clamp(4.6rem, 15vh, 8.4rem)/.86 Modak, sans-serif; color: var(--haldi); padding-top: .16em; margin-left: 46%; white-space: nowrap; }
 .glass p { font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-wrap: balance; }
-.facts { margin-top: clamp(.6rem, 2.4vh, 1.2rem); display: grid; gap: .45rem; } .facts div { background: rgba(255, 255, 255, .14); border-radius: 1rem; padding: .4rem .8rem .45rem; } .facts dt { font-weight: 600; font-size: .95rem; line-height: 1.2; } .facts dd { font-weight: 800; font-size: 1.2rem; line-height: 1.15; text-wrap: balance; }
+.facts { margin-top: clamp(.5rem, 1.8vh, 1rem); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem; } .facts div:first-child { grid-column: 1 / -1; } .facts div { background: rgba(255, 255, 255, .14); border-radius: 1rem; padding: .4rem .8rem .45rem; } .facts dt { font-weight: 600; font-size: .95rem; line-height: 1.2; } .facts dd { font-weight: 800; font-size: 1.2rem; line-height: 1.15; text-wrap: balance; }
 .lit { background: var(--lit, var(--firozi)); color: var(--ink); } .lit h2 { font-size: clamp(2.2rem, 11vw, 2.8rem); color: var(--ink); text-shadow: var(--cut); } .lit p { justify-self: center; display: inline-block; background: var(--pap); border-radius: 1rem; padding: .3rem .8rem; margin-top: .5rem; } .glass .stars { justify-content: center; gap: .3rem; padding: .7rem 0 .5rem; } .glass .stars svg { width: 4rem; height: 4rem; stroke-width: 1.6; } .glass .stars svg:not(.got) { fill: rgba(36, 18, 58, .3); } .glass .stars .got { fill: var(--haldi); }
+.glass p { padding: 0 .2rem; }
+@media (max-height: 43rem) { #end .mid { padding-top: .5rem; gap: .6rem; } #end .acts { gap: .5rem; } #end .btn { min-height: 3rem; } #end .won canvas { flex-basis: 4.5rem; } }
+@media (max-height: 38rem) { #end .won { display: none; } .glass { padding-top: .5rem; padding-bottom: .7rem; } .facts dd { font-size: 1.1rem; } }
+
+/* A phone on its side: the picture on the left, the buttons on the right, across the whole width. */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  .panel { position: fixed; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .panel > * { width: 100%; max-width: 52rem; margin-inline: auto; }
+  .mid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1.2rem; padding-block: .4rem; } .peek { display: none; }
+  .card { padding-block: .6rem; } #handart { max-width: 14rem; }
+  #playlists { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #stk { width: 34rem; } #stk .stack { grid-template-columns: 11rem minmax(0, 1fr); gap: .5rem 1rem; padding-right: 3.6rem; } #stk .stack > canvas { grid-row: 1 / 5; width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -114,6 +127,7 @@ dialog .btn { border-color: #efe9f4; }
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4l-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></symbol>
 </svg>
 
@@ -156,9 +170,11 @@ dialog .btn { border-color: #efe9f4; }
         <p id="daytext"></p>
         <div class="won" id="daywon"></div>
       </div>
+      <div class="acts">
       <button class="btn main" id="dayplay">Start</button>
       <button class="btn" id="daycopy">Copy result</button>
       <textarea id="shown" rows="4" readonly aria-label="Your result" hidden></textarea>
+      </div>
     </div>
   </section>
 
@@ -166,18 +182,22 @@ dialog .btn { border-color: #efe9f4; }
     <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Dosti test</h2></header>
     <div class="mid">
       <div class="card"><canvas id="passart" width="900" height="414" aria-hidden="true"></canvas><p>One phone, 3% battery each. Play a reel, pass the phone. The last one alive wins.</p></div>
+      <div class="acts">
       <button class="btn" data-players="2">2 players</button>
       <button class="btn" data-players="3">3 players</button>
       <button class="btn" data-players="4">4 players</button>
+      </div>
     </div>
   </section>
 
   <section id="hand" class="panel" hidden>
     <div class="mid">
       <div class="card"><p id="handwhy">Pass the phone to</p><h2 id="handname" style="color: var(--ink)"></h2><canvas id="handart" width="750" height="540" aria-hidden="true"></canvas></div>
+      <div class="acts">
       <ol class="seats" id="seats"></ol>
       <button class="btn main" id="handgo">Ready</button>
       <button class="btn plain" data-go="home">Stop playing</button>
+      </div>
     </div>
   </section>
 
@@ -191,11 +211,13 @@ dialog .btn { border-color: #efe9f4; }
         <p id="endtext"></p>
         <dl class="facts" id="endfacts"></dl>
       </div></div>
+      <div class="acts">
       <div class="won" id="endwon"></div>
       <button class="btn" id="endone"></button>
       <button class="btn main" id="endtwo"></button>
       <div class="two"><button class="btn plain" id="endcopy"></button><button class="btn plain" id="endhome"></button></div>
       <textarea id="endshown" rows="4" readonly aria-label="Your result" hidden></textarea>
+      </div>
     </div>
   </section>
 </main>

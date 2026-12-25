@@ -180,8 +180,8 @@
     if (!ctx && ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return ac; }
     try {
       ac = ctx || new (root.AudioContext || root.webkitAudioContext)();
-      const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.14; lim.connect(ac.destination);
-      out = gain(0.84, lim); mus = gain(0.6, out); sfx = gain(1, out); beds = {}; const nose = filt('peaking', 2100, 1.1, mus); nose.gain.value = 8; twang = filt('highpass', 320, 0.7, nose);
+      const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.14; const end = ac.createGain(); end.gain.value = 0.86; lim.connect(end); end.connect(ac.destination);
+      out = gain(0.86, lim); mus = gain(0.6, out); sfx = gain(1, out); beds = {}; const nose = filt('peaking', 2100, 1.1, mus); nose.gain.value = 8; twang = filt('highpass', 320, 0.7, nose);
       white = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = white.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       strings = []; for (let k = -5; k <= 12; k++) strings.push(wind(hz(k), k < 0 ? 1 : 0.6));
       if (!ctx && ac.state !== 'running') ac.resume().catch(() => {});

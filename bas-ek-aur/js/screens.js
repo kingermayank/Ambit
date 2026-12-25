@@ -111,12 +111,12 @@
     const old = save.best; Core.settle(save, run); keep();
     if (run.kind === 'practice') { const id = run.o.id; go('pack'); open(id, news.length ? news[news.length - 1][1] : [2, 1, 0].find(k => Core.has(save, id, k)) || 0); return; }
     if (run.kind === 'daily') { go('today'); day(news); Sound.play('over'); return; }
-    go('end'); const set = (id, text, fn) => { const b = $(id); b.hidden = !text; b.textContent = text || ''; b.onclick = fn || null; }, endless = run.kind === 'endless', lit = run.passed || run.champ, facts = [];
+    go('end'); const set = (id, text, fn) => { const b = $(id); b.hidden = !text; b.textContent = text || ''; b.onclick = fn || null; b.removeAttribute('aria-label'); }, endless = run.kind === 'endless', lit = run.passed || run.champ, facts = [];
     $('endstars').hidden = !run.passed; $('endbig').hidden = !!lit; $('endshown').hidden = true; prizes($('endwon'), news); $('glass').classList.toggle('lit', !!lit); set('endcopy', '');
     if (endless) {
       const v = Core.verdict(run); $('endhead').textContent = 'Phone off'; $('endbig').textContent = run.score; $('endtext').textContent = `${run.score === 1 ? 'time' : 'times'} you said “bas ek aur”. ${run.record && old ? `New best! It was ${old}.` : run.record ? 'That is your best so far.' : `Your best is ${save.best}.`}`;
       facts.push(['Phone died because', v.died], ['Slept at', v.slept], ['You are', v.type]);
-      set('endone', run.relit ? '' : 'Borrow a power bank', () => { if (Core.revive(run)) { go('run'); Stage.carry(); } }); set('endtwo', 'Bas ek aur', () => feed()); set('endcopy', 'Copy result', () => copy($('endcopy'), $('endshown'), Core.runText(run))); set('endhome', 'So ja', () => go('home')); $('endhome').setAttribute('aria-label', 'Go to sleep: back to the start');
+      set('endone', run.relit ? '' : 'Borrow a power bank', () => { if (Core.revive(run)) { go('run'); Stage.carry(); } }); set('endtwo', 'Bas ek aur', () => feed()); set('endcopy', 'Copy result', () => copy($('endcopy'), $('endshown'), Core.runText(run))); set('endhome', 'So ja', () => go('home')); $('endhome').innerHTML = `${use('home')}So ja`; $('endhome').setAttribute('aria-label', 'Go to sleep: home');
     } else if (run.kind === 'list') {
       const { list, tier } = run.o, b = LISTS[list], t = Core.TIERS[tier], up = tier < 2 ? [list, tier + 1] : list < 4 ? [list + 1, 0] : null, can = run.passed && up && Core.open(save, ...up);
       $('endhead').textContent = run.passed ? 'Full vibe!' : 'Phone off'; $('endbig').textContent = `${run.score}/8`; $('endstars').innerHTML = starRow(run.stars); $('endstars').setAttribute('role', 'img'); $('endstars').setAttribute('aria-label', `${run.stars} of 3 stars`); $('endtext').textContent = (run.passed ? `${b.name} at ${t.name}: ${run.score} of 8 reels.` : `${b.name} at ${t.name}. The battery died after ${run.n} reels.`) + (run.opened && tier === 0 && list < 4 ? ` ${LISTS[list + 1].name} is open now.` : '');
@@ -127,6 +127,8 @@
     }
     if (run.kind !== 'pass') tint('end', lit ? I.firozi : I.haldi); if (run.kind === 'list') $('glass').style.setProperty('--lit', SC[LISTS[run.o.list].has[0]].col);
     $('endfacts').replaceChildren(...facts.map(([a, b]) => { const d = document.createElement('div'); d.innerHTML = '<dt></dt><dd></dd>'; d.firstChild.textContent = a; d.lastChild.textContent = b; return d; })); $('glass').style.minHeight = run.champ ? '20rem' : run.kind === 'list' ? '13rem' : '';
+    // A long number is made smaller until it fits beside your face.
+    const big = $('endbig'); big.style.fontSize = ''; if (!lit) for (let z = parseFloat(getComputedStyle(big).fontSize); big.scrollWidth > big.clientWidth && z > 24; z *= 0.94) big.style.fontSize = z + 'px';
     if (lit) party_(run.champ ? I[run.champ.ink] : SC[LISTS[run.o.list].has[0]].col, run.champ ? (w, h) => at(w / 2, h * 0.68, () => K.stick(() => F.person(who(GANG[champ], { eyes: 'happy', mouth: 'grin', bags: false }), { col: I.ink, wear: 'tee' }), 7, 5), 0, 0.9) : null); else mirror(run);
     Sound.play(lit || run.record && old ? 'prize' : 'over');
   }

@@ -67,7 +67,7 @@
   // Keeps a picture of the screen, to be pushed up and away by the next reel.
   function still() { if (!old || old.width !== cv.width || old.height !== cv.height) { old = document.createElement('canvas'); old.width = cv.width; old.height = cv.height; } old.getContext('2d', { alpha: false }).drawImage(cv, 0, 0); }
   function deal(again) {
-    const run = R.run, c = again ? R.cfg : Core.next(run); R.cfg = c; R.who = run.players && run.players[run.turn]; R.s = G.make(c.id, G.rng(c.seed), c.lv, 60 / BPM / c.speed); R.bps = BPM / 60 * c.speed; const m = REELS[c.id];
+    const run = R.run, c = again ? R.cfg : Core.next(run); R.cfg = c; R.who = run.players && run.players[run.turn]; R.s = G.make(c.id, G.rng(c.seed), c.lv, 60 / BPM / c.speed, c.rush); R.bps = BPM / 60 * c.speed; const m = REELS[c.id];
     const a = hooks.save && hooks.save.pack[c.id]; R.first = !a || a.met < 2; R.fresh = []; R.note = null; K.flush();
     R.phase = 'in'; R.t0 = clock; if (again) old = null; R.b0 = Math.ceil(R.beat); R.len = Math.max(R.first ? 4 : 3, Math.ceil((R.first ? 2.05 : 1.2) * R.bps)); R.hit = false; R.left = 1; print();
     Sound.tune('in', R.b0 + 0.5); if (old) Sound.play('scroll'); live.textContent = `${m.say} ${R.help}`;
@@ -77,15 +77,16 @@
     if (p && LATE[REELS[R.cfg.id].how]) G.touch(R.s, 'down', p[0], p[1]);
   }
   function done() {
-    const s = R.s, run = R.run, won = s.end === 'win', m = REELS[R.cfg.id]; R.phase = 'out'; R.won = won; R.bEnd = R.beat; R.tEnd = clock; R.left = cl(1 - s.b / s.beats); R.b1 = Math.ceil(R.beat + Math.max(won ? 2.6 : 4, (won ? 1.05 : 2) * R.bps) - 0.2);
+    const s = R.s, run = R.run, won = s.end === 'win', m = REELS[R.cfg.id]; R.phase = 'out'; R.won = won; R.bEnd = R.beat; R.tEnd = clock; R.left = cl(1 - s.b / s.beats); R.rang = false;
     R.fresh = hooks.save ? Core.record(hooks.save, R.cfg.id, R.cfg.lv, won) : []; for (const k of R.fresh) R.news.push([R.cfg.id, k]);
+    R.b1 = Math.ceil(R.beat + Math.max(won ? 2.6 : 4, (won ? (R.fresh.length ? 1.95 : 1.05) : 2) * R.bps) - 0.2);
     hooks.keep(); R.pip = R.who ? R.who.lives : run.lives; R.ev = Core.book(run, won); if (won) R.bump = 0; R.said = [any(won ? m.won : m.lost), any(HANDLES), any(FANS), any(TINT)]; R.note = note(...R.said); K.on(ctx);
-    Sound.bed(null); Sound.tune(won ? 'win' : 'lose', R.beat + 0.1); Sound.play(won ? 'heart' : 'boom'); buzz(won ? 12 : [30, 40, 70]); if (R.fresh.length || R.ev.bonus) Sound.play('prize');
+    Sound.bed(null); Sound.tune(won ? 'win' : 'lose', R.beat + 0.1); Sound.play(won ? 'heart' : 'boom'); buzz(won ? 12 : [30, 40, 70]); if (R.ev.bonus) Sound.play('prize');
     live.textContent = won ? 'Cleared' : `Missed.${run.max ? ` ${R.who ? R.who.lives : run.lives} percent battery left` : ''}`;
   }
   function onward() {
     const run = R.run, ev = R.ev, flat_ = run.over && run.max && !run.passed && run.kind !== 'pass';
-    if (flat_ && R.phase === 'out') { R.phase = 'dead'; R.t0 = clock; Sound.hush(); Sound.play('off'); buzz(80); return; }
+    if (flat_ && R.phase === 'out') { R.phase = 'dead'; turnkey(false); R.t0 = clock; Sound.hush(); Sound.play('off'); buzz(80); return; }
     if (run.over) { leave(); hooks.over(run, R.news); } else if (run.kind === 'pass') { leave(); hooks.hand(run); }
     else if (ev.faster && R.phase === 'out') { scene(0); still(); R.phase = 'nag'; R.t0 = clock; R.b0 = Math.ceil(R.beat); R.len = Math.max(4, Math.ceil(1.9 * R.bps)); K.flush(); Sound.tune('fast', R.b0 + 0.5); Sound.play('scroll'); live.textContent = `${NAGS[(run.n / Core.STEP - 1) % NAGS.length][1]}. Faster now`; }
     else { R.phase === 'nag' ? nag() : scene(0); still(); deal(); }
@@ -96,7 +97,7 @@
     const s = R.s, d = dt * R.bps; R.beat += d; R.bump += dt; const p = R.beat - R.b0;
     if (R.phase === 'in') { if (p >= R.len) go(p - R.len); }
     else if (R.phase === 'play') { G.tick(s, d); const n = Math.ceil(s.beats - s.b); if (n <= 3 && n > 0 && R.tock !== n && s.id !== 'stalk') { R.tock = n; Sound.play('tock'); } }
-    else if (R.phase === 'out') { G.tick(s, d); if (R.beat >= R.b1) { onward(); if (mode !== 'run') return; } }
+    else if (R.phase === 'out') { G.tick(s, d); if (R.fresh.length && !R.rang && clock - R.tEnd > 0.62) { R.rang = true; Sound.play('prize'); buzz(14); } if (R.beat >= R.b1) { onward(); if (mode !== 'run') return; } }
     else if (R.phase === 'nag') { if (!R.hit && p > R.len * 0.5) { R.hit = true; Sound.play('press'); buzz(14); } if (p >= R.len) onward(); }
     else if (R.phase === 'dead' && clock - R.t0 > 1.15) { onward(); return; }
     for (const f of s.fx.splice(0)) { Sound.play(f, s); if (/slap|crash|thud|gasp|snooze|bark|slam|shutter/.test(f)) buzz(9); }
@@ -161,7 +162,7 @@
     if (R.won) { // the heart you get for tapping twice, where your finger last was
       const [x, yy] = R.spot || [180, 280], z = pop(t * 4) * (1 - cl((t - 0.5) * 4)); if (z > 0.01) field(() => at(cl(x, 70, 290), cl(yy, 90, 420), () => cut('like', [-60, -60, 60, 60], () => fill(K.HEART, I.rani)), -0.12, z * 1.7));
       if (!calm.matches) for (let i = 0; i < 7; i++) { const q = t * 0.9 - i * 0.09; if (q <= 0 || q >= 1) continue; at(V.W - 34 + 16 * sin(q * 7 + i * 2), y - 10 - q * V.H * 0.5, () => fill(K.HEART, i % 3 ? I.rani : i % 2 ? I.haldi : I.pap), 0.4 * sin(q * 5 + i), (0.34 + 0.1 * (i % 3)) * (1 - q * 0.5)); }
-      if (R.fresh.length) { const k = R.fresh[0]; field(() => at(180, 236, () => { at(0, 0, () => K.spiky(0, 0, 138, 112, 18, I.haldi, calm.matches ? 0 : clock * 0.4)); spr('new' + k, [-128, -126, 128, 128], () => K.stick(() => SC[R.cfg.id].pic(k), 7, 0)); at(0, 116, () => K.shout('New sticker!', 0, 0, 42, I.rani)); }, 0.05, pop((t - 0.1) * 2.4) + 0.01)); }
+      if (R.fresh.length && t > 0.62) { const k = R.fresh[0]; field(() => at(180, 236, () => { at(0, 0, () => K.spiky(0, 0, 138, 112, 18, I.haldi, calm.matches ? 0 : clock * 0.4)); spr('new' + k, [-128, -126, 128, 128], () => K.stick(() => SC[R.cfg.id].pic(k), 7, 0)); at(0, 116, () => K.shout('New sticker!', 0, 0, 42, I.rani)); }, 0.05, pop((t - 0.62) * 2.8) + 0.01)); }
     } else if (R.run.max) { // the last thing the scene does is worth seeing, so the battery waits for it
       const q = pop((t - 0.85) * 3), n = R.who ? R.who.lives : R.run.lives, drop = cl((t - 1.1) * 5); if (q > 0.01) field(() => at(180, 262, () => { spr(`cell${drop > 0.5 ? n : R.pip}`, [-120, -84, 120, 84], () => K.stick(() => at(-94, 0, () => K.battery(drop > 0.5 ? n : R.pip, R.run.max, { w: 172, h: 96, col: (drop > 0.5 ? n : R.pip) <= 1 ? I.mirchi : I.pudina })), 9, 0)); at(0, 98, () => K.shout(n ? `${n}% left` : '0%', 0, 0, 58, n > 1 ? I.pudina : I.mirchi)); }, drop > 0 && drop < 1 ? sin(clock * 60) * 0.04 : -0.03, q));
     }
@@ -211,9 +212,9 @@
     // Under the blanket it is still playing.
     if (asleep) at(144, qy + 74, () => { rect(-46, -76, 92, 152, 20, alpha('#ffffff', 0.35 + 0.12 * sin(t * 5))); rect(-34, -64, 68, 128, 12, alpha('#ffffff', 0.4)); });
     else at(144, qy + 58 + hide * 60, () => { cut('cell', [-54, -86, 54, 92], () => { F.phone(0, 0, 78, 138, I.neel, { col: I.neel }); circ(-20, -48, 9, I.ink); circ(2, -48, 9, I.ink); K.heart(0, 14, 0.62, I.rani); }); for (const d of [-1, 1]) at(d * 45, 30 + (d > 0 && u < 6 ? 5 * Math.max(0, sin(t * 7)) : 0), () => cut('grip', [-26, -30, 26, 30], () => { for (let i = 0; i < 3; i++) rect(-14, -20 + i * 13, 28, 12, 6, SKIN[1]); }), d * 0.1); });
-    if (asleep) for (let i = 0; i < 3; i++) { const q = (t * 0.6 + i / 3) % 1; A.zed(66 - q * 26, hy - 60 - q * 46, 0.6 + q * 0.6, q > 0.8 ? (1 - q) * 5 : 1); }
+    if (asleep) for (let i = 0; i < 3; i++) { const q = (t * 0.6 + i / 3) % 1; A.zed(74 - q * 34, hy - 62 - q * 92, 0.55 + q * 0.6, q > 0.8 ? (1 - q) * 5 : 1); }
     if (come > 0.01) { poly([[294, top + 16], [294, v.b], [v.l - 4, v.b + 200], [v.l - 4, hy + 40]], alpha('#fff3b0', 0.3 * come)); if (u > 6.4 && u < 8.5) says(236, hy - 82, 'So gaye?', 306, hy + 2, { size: 25, z: pop((u - 6.4) * 5) }); }
-    const by = v.b - 26, up = (t * 0.75) % 1; for (let i = 0; i < 3; i++) { const q = (up + i / 3) % 1; line(`M92,${by - 34 - q * 52} l18,-16 l18,16`, 8, alpha(I.ink, 0.9 * (1 - q) * Math.min(1, q * 5))); } cut('go', [30, by - 30, 262, by + 14], () => txt('Swipe up to start', 144, by, 26, I.ink), 0); at(180, by - 96 - 40 * ease(up * 1.4), F.finger, 0.06, 1.05);
+    const by = v.b - 26, up = (t * 0.75) % 1; const room_ = by - 112 > qy + 128; if (room_) for (let i = 0; i < 3; i++) { const q = (up + i / 3) % 1; line(`M126,${by - 34 - q * 52} l18,-16 l18,16`, 8, alpha(I.ink, 0.9 * (1 - q) * Math.min(1, q * 5))); } cut('go', [30, by - 30, 262, by + 14], () => txt('Swipe up to start', 144, by, 26, I.ink), 0); if (room_) at(230, by - 92 - 44 * ease(up * 1.4), F.finger, 0.06, 1.05);
   }
   // The whole cover is one real button: a swipe, a tap or the Enter key all start the feed.
   function swipeable(btn, then) {
@@ -231,7 +232,7 @@
   cv.addEventListener('pointerdown', e => {
     if (mode !== 'run' || e.button > 0) return; e.preventDefault(); const p = spot(e); if (lead !== null && lead !== e.pointerId && LATE[REELS[R.cfg.id].how]) send('up', p); lead = e.pointerId; fingers.set(e.pointerId, p); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine without */ }
     // Once a result has been on screen for a moment, a fresh swipe up moves on, as in any feed.
-    flick = R.phase === 'out' && clock - R.tEnd > 0.45 || R.phase === 'nag' ? { id: e.pointerId, y: e.clientY } : null; send('down', p);
+    flick = R.phase === 'out' && clock - R.tEnd > (R.fresh.length ? 1.1 : 0.45) || R.phase === 'nag' ? { id: e.pointerId, y: e.clientY } : null; send('down', p);
   });
   cv.addEventListener('pointermove', e => {
     if (!fingers.has(e.pointerId)) { if (e.pointerType === 'mouse' && R && REELS[R.cfg.id].how === 'slide') send('move', spot(e)); return; }

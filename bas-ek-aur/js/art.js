@@ -9,6 +9,8 @@
   const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), lerp = (a, b, q) => a + (b - a) * q, ease = q => { q = cl(q); return 1 - (1 - q) ** 3; }, pop = q => { q = cl(q); return q === 0 ? 0 : 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2; };
   // 1 on the beat, falling to 0 before the next: everybody bounces to the same song.
   const bump = s => (1 - (s.b % 1 + 1) % 1) ** 2;
+  // Some people ask their phone for less movement: nothing flickers or flashes for them.
+  const less = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => less.matches;
   const shake = (t, a, f = 50) => [sin(t * f) * a, cos(t * f * 1.3) * a];
 
   const wall = (v, col) => K.c.fillRect && (K.c.fillStyle = col, K.c.fillRect(v.l - 2, v.t - 2, v.r - v.l + 4, v.b - v.t + 4));
@@ -37,5 +39,5 @@
   // A row of small counters: n of max done.
   function tally(x, y, n, max, icon) { const w = max * 24 + 14; at(x, y, () => { cut(`tally${max}`, [-w / 2 - 8, -26, w / 2 + 8, 26], () => rect(-w / 2, -16, w, 32, 16, I.ink)); for (let i = 0; i < max; i++) at((i - (max - 1) / 2) * 24, 0, () => icon(i < Math.floor(n + 0.001))); }); }
 
-  root.Art = { SC: {}, cl, lerp, ease, pop, bump, shake, wall, sun, dots, cut, says, clockFace, alarm, noodles, cup, steam, dog, zed, tally };
+  root.Art = { calm, SC: {}, cl, lerp, ease, pop, bump, shake, wall, sun, dots, cut, says, clockFace, alarm, noodles, cup, steam, dog, zed, tally };
 })(self);

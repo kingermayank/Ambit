@@ -1,6 +1,7 @@
 // A player with human limits: it sees things late, its aim shakes, and its
 // finger has a top speed. `node test/bots.js` prints how often it wins each
-// reel at four speeds, which is how the reels are tuned.
+// reel at four speeds, and how long whole runs last for four kinds of player.
+// That is how the game is tuned. It fails if any run would never end.
 const G = require('../js/games.js');
 
 // Each plan is a generator. It yields what the finger does next:
@@ -88,13 +89,27 @@ function driver(s, r, send) {
   };
 }
 
-function round(id, lv, speed, r) {
-  const sec = 60 / 126 / speed, s = G.make(id, r, lv, sec), go = driver(s, r, (k, x, y) => G.touch(s, k, x, y));
+function round(id, lv, speed, r, rush) {
+  const sec = 60 / 126 / speed, s = G.make(id, r, lv, sec, rush), go = driver(s, r, (k, x, y) => G.touch(s, k, x, y));
   while (!s.end) { go(1 / 60); if (!s.end) G.tick(s, 1 / 60 / sec); }
   return s;
 }
 
-module.exports = { driver, round };
+// Whole runs of the feed. The bot above is as quick as an expert; other people are slower,
+// and now and then they freeze, misread the reel or touch the wrong thing.
+const PEOPLE = [['newcomer', 1.75, 0.13], ['typical', 1.4, 0.06], ['good', 1.15, 0.03], ['expert', 1, 0.01]];
+function feed(seed, slow, lapse, cap = 400) {
+  const C = require('../js/core.js'), run = C.start('endless', { seed }), r = G.rng(seed * 7 + 1); let secs = 0;
+  while (!run.over && run.n < cap) {
+    const c = C.next(run), sec = 60 / 126 / c.speed, s = G.make(c.id, G.rng(c.seed), c.lv, sec, c.rush), send = (k, x, y) => G.touch(s, k, x, y), go = driver(s, r, send), q = r(); let lost = q < lapse ? 1.2 : 0;
+    if (q < lapse * 0.2) { send('down', 60 + r() * 240, 120 + r() * 380); send('up', 180, 300); }
+    while (!s.end) { if (lost > 0) lost -= 1 / 60; else go(1 / 60 / slow); if (!s.end) G.tick(s, 1 / 60 / sec); }
+    const won = s.end === 'win', ev = C.book(run, won); secs += (run.n < 12 ? 2 : 1.3) + s.b * sec + (won ? 1.2 : 2.1) + (ev.faster ? 2 : 0);
+  }
+  return { reels: run.n, secs };
+}
+
+module.exports = { driver, round, feed, PEOPLE };
 
 if (require.main === module) {
   const N = +process.argv[2] || 400, sets = [[1, 1], [2, 1.35], [3, 1.7], [3, 2.2]], tot = sets.map(() => 0), ids = Object.keys(G.RULES);
@@ -108,4 +123,9 @@ if (require.main === module) {
     console.log(id.padEnd(12) + row.join('') + `   ${(t[0] / w[0]).toFixed(1)}  ${(t[3] / w[3]).toFixed(1)}`);
   }
   console.log('average     ' + tot.map(t => `${Math.round(t / ids.length * 100)}%`.padStart(14)).join(''));
+  console.log('\nwhole runs    reels: shortest tenth, half, longest tenth   minutes: half');
+  for (const [who, slow, lapse] of PEOPLE) {
+    const M = Math.min(200, N), all = Array.from({ length: M }, (_, i) => feed(i + 1, slow, lapse)), n = all.map(a => a.reels).sort((a, b) => a - b), t = all.map(a => a.secs).sort((a, b) => a - b), at = (a, q) => a[Math.floor(M * q)];
+    console.log(who.padEnd(12), [0.1, 0.5, 0.9].map(q => String(at(n, q)).padStart(9)).join(''), (at(t, 0.5) / 60).toFixed(1).padStart(28)); if (n[M - 1] >= 400) { console.log(`FAILED: ${who} runs never end`); process.exitCode = 1; }
+  }
 }
