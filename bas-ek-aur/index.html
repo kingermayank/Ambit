@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bas Ek Aur reels game</title>
+<meta name="claude:search" content="Bas Ek Aur (just one more) is a phone arcade game that looks like a feed of short videos: twenty five-second microgames about daily life for Indian Gen Z. Hide your phone when Papa looks up, slap hands off your 1 AM noodles, answer proxy attendance, swipe red flags on a roommate, dodge potholes. Four percent battery, faster every five reels. It has an endless feed, five playlists with stars, a daily trend, pass and play for two to four friends, and sixty chat stickers to collect.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff2f72">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root { --ink: #24123a; --pap: #fff; --milk: #fff3d9; --rani: #ff2f72; --haldi: #ffc31f; --firozi: #11b3ac; --neel: #2f5bff; --mirchi: #ec3527; --aam: #ff8a1e; --pudina: #22b768; --pista: #97dab3; --sky: #69c9f4; --shade: rgba(36, 18, 58, .26); --cut: 4px 0 var(--pap), -4px 0 var(--pap), 0 4px var(--pap), 0 -4px var(--pap), 3px 3px var(--pap), -3px 3px var(--pap), 3px -3px var(--pap), -3px -3px var(--pap), 0 8px var(--shade); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--rani); color: var(--ink); font: 600 1.125rem/1.35 "Anek Latin", sans-serif; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; font: inherit; list-style: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--pap); }
+
+#stage { position: relative; height: 100%; max-width: 30rem; margin: 0 auto; overflow: hidden; background: var(--rani); }
+#play { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* On a big screen the game sits in a phone of its own. */
+@media (min-width: 40rem) and (min-height: 40rem) {
+  body { display: grid; place-items: center; }
+  #stage { width: 27rem; height: min(100% - 2rem, 54rem); border-radius: 2.4rem; border: 12px solid var(--ink); box-shadow: 0 10px 0 var(--shade); }
+}
+
+.icon { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, var(--pap) 80%, transparent 82%); display: grid; place-items: center; flex: none; }
+.icon svg { width: 1.3rem; height: 1.3rem; }
+svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#pause, #sound { position: absolute; top: 17px; right: 4px; }
+
+/* A button is a die-cut sticker: white edge, flat shadow. Pressing it down flattens the shadow. */
+.btn { --col: var(--haldi); display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.4rem; padding: .35rem 1rem; border: 4px solid var(--pap); border-radius: 1.2rem; background: var(--col); box-shadow: 0 5px 0 var(--shade); font-weight: 800; font-size: 1.3rem; line-height: 1.1; }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--shade); }
+.btn.main { --col: var(--rani); color: var(--pap); font: 400 2rem/1 Modak, sans-serif; padding-top: .6rem; }
+.btn.plain { --col: var(--pap); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .two .btn { font-size: 1.1rem; min-height: 3rem; } .two .btn:only-child, .two [hidden] + .btn { grid-column: 1 / -1; }
+
+/* Home: the cover is one big button, with a tab bar under it like any app's */
+#home { position: absolute; inset: 0; display: flex; flex-direction: column; }
+#start { flex: 1; width: 100%; border: 0; background: none; padding: 0; touch-action: none; }
+#start:focus-visible { outline-offset: -10px; }
+#nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .3rem .25rem .35rem; background: var(--pap); }
+#nav button { min-height: 4.4rem; padding: 0; border: 0; border-radius: 1rem; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .1rem; font-weight: 800; font-size: clamp(.875rem, 4.1vw, 1rem); line-height: 1.25; }
+#nav canvas { width: 4rem; height: 3rem; }
+[aria-pressed="false"] .on, [aria-pressed="true"] .off { display: none; }
+@media (max-height: 30rem) { #nav canvas { display: none; } #nav button { min-height: 2.75rem; justify-content: center; } }
+
+/* Panels */
+.panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg, var(--firozi)); display: flex; flex-direction: column; }
+.panel > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .6rem .6rem .5rem; background: var(--bg, var(--firozi)); }
+.panel header h2 { font: 400 2.1rem/1 Modak, sans-serif; color: var(--rani); text-shadow: var(--cut); padding: .3rem 0 0 .2rem; }
+.tag { margin-left: auto; padding: .1rem .7rem; border-radius: 2rem; background: var(--pap); font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+.lead { padding: 0 1rem .3rem; font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-wrap: balance; }
+
+#playlists { padding: .5rem .75rem 1.5rem; display: grid; gap: .8rem; }
+.plist { display: grid; grid-template-columns: clamp(5.2rem, 27vw, 7rem) minmax(0, 1fr); background: var(--pap); border-radius: 1.3rem; box-shadow: 0 5px 0 var(--shade); padding: .45rem; gap: .65rem; }
+.plist > canvas { width: 100%; height: 100%; object-fit: cover; border-radius: 1rem; display: block; min-height: 7rem; }
+.plist > div { display: flex; flex-direction: column; justify-content: center; gap: .35rem; }
+.plist h3 { font: 400 1.75rem/1 Modak, sans-serif; padding-top: .25rem; } .plist h3 small { font: 600 1rem "Anek Latin", sans-serif; margin-left: .35rem; }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.tier { min-height: 3.6rem; padding: .2rem 0; border: 0; border-radius: .85rem; background: var(--haldi); font-weight: 800; font-size: 1.15rem; line-height: 1.1; display: grid; place-items: center; align-content: center; gap: .15rem; }
+.tier:nth-child(2) { background: var(--aam); } .tier:nth-child(3) { background: var(--rani); }
+.tier:disabled { background: #e7e1ec; color: #6d6478; cursor: default; } .tier svg.lock { width: 1.2rem; height: 1.2rem; }
+.stars { display: flex; gap: .1rem; } .stars svg { width: clamp(.8rem, 4.2vw, 1.05rem); height: 1.05rem; stroke: var(--ink); stroke-width: 2; fill: var(--pap); } .stars .got { fill: var(--ink); }
+
+.set { padding: .6rem .6rem .2rem; } .set:last-child { padding-bottom: 1.5rem; }
+.set h3 { font: 400 1.6rem/1.2 Modak, sans-serif; padding-left: .3rem; } .set h3 small { font: 700 1rem "Anek Latin", sans-serif; margin-left: .35rem; }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem .25rem; }
+.stk { padding: 0; border: 0; background: none; display: block; width: 100%; border-radius: 1rem; } .stk canvas { display: block; width: 100%; aspect-ratio: 20 / 23; } .stk:active canvas { transform: scale(.95); }
+
+dialog { width: min(23rem, calc(100vw - 1.5rem)); max-height: calc(100% - 1rem); padding: 0; border: 0; border-radius: 1.6rem; background: var(--pap); color: var(--ink); overflow: auto; }
+dialog::backdrop { background: rgba(36, 18, 58, .62); }
+.stack { display: grid; gap: .7rem; padding: 1.1rem 1rem 1.2rem; }
+dialog h2 { font: 400 2.4rem/1 Modak, sans-serif; padding-top: .3rem; color: var(--rani); }
+dialog .btn { border-color: #efe9f4; }
+#stk .stack { justify-items: center; text-align: center; position: relative; } #stk .icon { position: absolute; top: .4rem; right: .4rem; background: #efe9f4; }
+#stk .stack > canvas { width: min(14rem, 33vh, 100% - 5rem); aspect-ratio: 20 / 23; }
+.eds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; } .eds button { min-height: 3.1rem; padding: .1rem; border: 0; border-radius: .9rem; background: #efe9f4; font-weight: 800; font-size: 1rem; line-height: 1.1; } .eds [aria-pressed="true"] { background: var(--haldi); }
+#stknote { font-size: 1.1rem; line-height: 1.3; min-height: 2.6em; text-wrap: balance; }
+
+/* Today, friends, results */
+.mid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: .75rem; padding: .75rem 1rem 1rem; }
+.card { background: var(--pap); border-radius: 1.6rem; box-shadow: 0 6px 0 var(--shade); padding: 1.1rem 1rem 1rem; text-align: center; }
+.card h2 { font: 400 clamp(2.5rem, 13vw, 3.4rem)/1 Modak, sans-serif; color: var(--rani); padding-top: .2em; }
+.card p { font-weight: 700; font-size: 1.2rem; line-height: 1.25; text-wrap: balance; }
+.won { display: flex; justify-content: center; gap: .2rem; } .won canvas { flex: 0 1 5.4rem; min-width: 0; aspect-ratio: 20 / 23; }
+.peek { display: block; width: 100%; height: clamp(0rem, 100vh - 38rem, 13rem); margin-bottom: -2.6rem; object-fit: contain; object-position: bottom; }
+#dayrow { width: 100%; max-width: 20rem; aspect-ratio: 5 / 2; margin: .5rem auto .3rem; display: block; }
+#passart { width: 100%; aspect-ratio: 5 / 2.3; margin: 0 auto .5rem; display: block; } #handart { width: 100%; max-width: 17rem; aspect-ratio: 5 / 3.6; margin: .2rem auto 0; display: block; }
+.seats { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .5rem; } .seats li { padding: .1rem .8rem; border-radius: 2rem; background: var(--pap); font-weight: 800; } .seats .now { background: var(--ink); color: var(--pap); } .seats .gone { opacity: .6; text-decoration: line-through; }
+#shown, #endshown { width: 100%; font: 600 1rem/1.35 "Anek Latin", sans-serif; border: 0; border-radius: 1rem; padding: .7rem; resize: none; user-select: text; -webkit-user-select: text; }
+
+/* The end of an endless run: your phone, switched off, on the blanket, with your face in the glass */
+.cell { position: relative; background: var(--ink); border-radius: 2.1rem; padding: 10px; box-shadow: 0 7px 0 var(--shade); width: min(100%, 21rem); margin: 0 auto; }
+.glass { position: relative; border-radius: 1.55rem; overflow: hidden; background: #130d1f; color: var(--pap); text-align: center; padding: clamp(.7rem, 2.6vh, 1.3rem) 1rem 1.1rem; }
+.glass canvas.face { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glass > :not(canvas) { position: relative; }
+.glass h2 { font: 400 1.9rem/1 Modak, sans-serif; padding-top: .3rem; }
+.glass .big { margin-left: 46%; }
+.glass .big { font: 400 clamp(5rem, 17vh, 8.4rem)/.86 Modak, sans-serif; color: var(--haldi); padding-top: .16em; }
+.glass p { font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-wrap: balance; }
+.facts { margin-top: clamp(.6rem, 2.4vh, 1.2rem); display: grid; gap: .45rem; } .facts div { background: rgba(255, 255, 255, .14); border-radius: 1rem; padding: .4rem .8rem .45rem; } .facts dt { font-weight: 600; font-size: .95rem; line-height: 1.2; } .facts dd { font-weight: 800; font-size: 1.2rem; line-height: 1.15; text-wrap: balance; }
+.lit { background: var(--lit, var(--firozi)); color: var(--ink); } .lit h2 { font-size: clamp(2.2rem, 11vw, 2.8rem); color: var(--ink); text-shadow: var(--cut); } .lit p { justify-self: center; display: inline-block; background: var(--pap); border-radius: 1rem; padding: .3rem .8rem; margin-top: .5rem; } .glass .stars { justify-content: center; gap: .3rem; padding: .7rem 0 .5rem; } .glass .stars svg { width: 4rem; height: 4rem; stroke-width: 1.6; } .glass .stars svg:not(.got) { fill: rgba(36, 18, 58, .3); } .glass .stars .got { fill: var(--haldi); }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14 5 7 12l7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4l-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></symbol>
+</svg>
+
+<main id="stage">
+  <canvas id="play" aria-hidden="true"></canvas>
+  <p id="say" class="sr" aria-live="polite"></p>
+  <button id="pause" class="icon" aria-label="Pause" hidden><svg><use href="#i-pause"/></svg></button>
+
+  <section id="home">
+    <h1 class="sr">Bas Ek Aur</h1>
+    <button id="start" aria-label="Start scrolling"></button>
+    <button class="icon" id="sound" data-sound aria-pressed="true" aria-label="Sound"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button>
+    <nav id="nav">
+      <button data-go="lists"><canvas width="192" height="144" aria-hidden="true"></canvas>Playlists</button>
+      <button data-go="pack"><canvas width="192" height="144" aria-hidden="true"></canvas>Stickers</button>
+      <button data-go="today"><canvas width="192" height="144" aria-hidden="true"></canvas>Today</button>
+      <button data-go="pass"><canvas width="192" height="144" aria-hidden="true"></canvas>Friends</button>
+    </nav>
+  </section>
+
+  <section id="lists" class="panel" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Playlists</h2><span class="tag" id="allstars"></span></header>
+    <p class="lead">Eight reels each. Finish with any battery left to open the next one.</p>
+    <ol id="playlists"></ol>
+  </section>
+
+  <section id="pack" class="panel" style="--bg: var(--pista)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Stickers</h2><span class="tag" id="have"></span></header>
+    <div id="sets"></div>
+  </section>
+
+  <section id="today" class="panel" style="--bg: var(--aam)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Aaj ka trend</h2></header>
+    <div class="mid">
+      <canvas class="peek" id="dayart" width="600" height="416" aria-hidden="true"></canvas>
+      <div class="card">
+        <p id="daydate"></p>
+        <h2 id="dayhead"></h2>
+        <canvas id="dayrow" width="800" height="320" aria-hidden="true"></canvas>
+        <p id="daytext"></p>
+        <div class="won" id="daywon"></div>
+      </div>
+      <button class="btn main" id="dayplay">Start</button>
+      <button class="btn" id="daycopy">Copy result</button>
+      <textarea id="shown" rows="4" readonly aria-label="Your result" hidden></textarea>
+    </div>
+  </section>
+
+  <section id="pass" class="panel" style="--bg: var(--sky)" hidden>
+    <header><button class="icon" data-go="home" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Dosti test</h2></header>
+    <div class="mid">
+      <div class="card"><canvas id="passart" width="900" height="414" aria-hidden="true"></canvas><p>One phone, 3% battery each. Play a reel, pass the phone. The last one alive wins.</p></div>
+      <button class="btn" data-players="2">2 players</button>
+      <button class="btn" data-players="3">3 players</button>
+      <button class="btn" data-players="4">4 players</button>
+    </div>
+  </section>
+
+  <section id="hand" class="panel" hidden>
+    <div class="mid">
+      <div class="card"><p id="handwhy">Pass the phone to</p><h2 id="handname" style="color: var(--ink)"></h2><canvas id="handart" width="750" height="540" aria-hidden="true"></canvas></div>
+      <ol class="seats" id="seats"></ol>
+      <button class="btn main" id="handgo">Ready</button>
+      <button class="btn plain" data-go="home">Stop playing</button>
+    </div>
+  </section>
+
+  <section id="end" class="panel" style="--bg: var(--haldi)" hidden>
+    <div class="mid">
+      <div class="cell"><div class="glass" id="glass">
+        <canvas class="face" id="endart" width="640" height="960" aria-hidden="true"></canvas>
+        <h2 id="endhead"></h2>
+        <p class="big" id="endbig"></p>
+        <div class="stars" id="endstars"></div>
+        <p id="endtext"></p>
+        <dl class="facts" id="endfacts"></dl>
+      </div></div>
+      <div class="won" id="endwon"></div>
+      <button class="btn" id="endone"></button>
+      <button class="btn main" id="endtwo"></button>
+      <div class="two"><button class="btn plain" id="endcopy"></button><button class="btn plain" id="endhome"></button></div>
+      <textarea id="endshown" rows="4" readonly aria-label="Your result" hidden></textarea>
+    </div>
+  </section>
+</main>
+
+<dialog id="stk" aria-labelledby="stkname">
+  <div class="stack">
+    <button class="icon" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <canvas id="stkart" width="560" height="644" aria-hidden="true"></canvas>
+    <h2 id="stkname"></h2>
+    <p id="stknote"></p>
+    <div class="eds" id="stkeds"></div>
+    <button class="btn" id="stkplay">Practise this reel</button>
+  </div>
+</dialog>
+
+<dialog id="wait" aria-labelledby="waithead">
+  <div class="stack">
+    <h2 id="waithead">Ek minute!</h2>
+    <p>Paused. This reel will start again from the top.</p>
+    <button class="btn main" id="waitgo">Continue</button>
+    <button class="btn plain" data-sound aria-pressed="true"><span class="on">Sound is on</span><span class="off">Sound is off</span></button>
+    <button class="btn plain" id="waitquit">Quit</button>
+  </div>
+</dialog>
+
+<script src="js/ink.js"></script>
+<script src="js/folk.js"></script>
+<script src="js/games.js"></script>
+<script src="js/reels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art-ghar.js"></script>
+<script src="js/art-phone.js"></script>
+<script src="js/art-college.js"></script>
+<script src="js/art-hostel.js"></script>
+<script src="js/art-bahar.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/screens.js"></script>
+</body>
+</html>
