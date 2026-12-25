@@ -13,7 +13,7 @@ it on a phone. There is no build step and nothing to install.
 
 | Mode | What it is |
 | --- | --- |
-| The feed | Endless, on 4% battery. Ten clears in a row win 1% back. |
+| The feed | On 4% battery, for as long as it lasts. Ten clears in a row win 1% back. From the 25th reel each game gets shorter too, so even an expert runs out. |
 | Playlists | Ghar, Phone, College, Hostel and Bahar: eight reels each, at three speeds, up to three stars. |
 | Stickers | Sixty to collect, three for each reel: first clear, fifth clear, and clearing it at its hardest. Never by chance. |
 | Today | "Aaj ka trend": the same ten reels for everyone, one try a day, with a streak. |
@@ -40,12 +40,13 @@ jokes are about situations, and every word a player reads is in `reels.js` or `i
 ## Tests
 
     node test/core.js     # runs, stars, stickers, streaks, saves
-    node test/bots.js     # a bot with human limits plays every game at four speeds
+    node test/bots.js     # a bot with human limits plays every game, then whole runs as four kinds of player
     node test/sound.js    # nothing silent, nothing clipped        (needs Playwright)
     node test/play.js     # plays the real page by touch, all modes, eight screen sizes  (needs Playwright)
 
 `test/bots.js` is also the difficulty dial: change a number in `games.js`, run it, and
-read how often the bot wins.
+read how often the bot wins and how long a run lasts (about three minutes for a typical
+player).
 
 ## Where ads would go
 

@@ -88,7 +88,9 @@ dialog .btn { border-color: #efe9f4; }
 .card h2 { font: 400 clamp(2.5rem, 13vw, 3.4rem)/1 Modak, sans-serif; color: var(--rani); padding-top: .2em; }
 .card p { font-weight: 700; font-size: 1.2rem; line-height: 1.25; text-wrap: balance; }
 .won { display: flex; justify-content: center; gap: .2rem; } .won canvas { flex: 0 1 5.4rem; min-width: 0; aspect-ratio: 20 / 23; }
-.peek { display: block; width: 100%; height: clamp(0rem, 100vh - 38rem, 13rem); margin-bottom: -2.6rem; object-fit: contain; object-position: bottom; }
+/* The friends behind the Today card take whatever height is left over */
+#today .mid { display: flex; flex-direction: column; justify-content: safe center; min-height: 0; } #today .mid > * { flex: none; }
+#today .peek { display: block; width: 100%; flex: 0 1 13rem; min-height: 0; margin-bottom: -2.6rem; object-fit: contain; object-position: bottom; }
 #dayrow { width: 100%; max-width: 20rem; aspect-ratio: 5 / 2; margin: .5rem auto .3rem; display: block; }
 #passart { width: 100%; aspect-ratio: 5 / 2.3; margin: 0 auto .5rem; display: block; } #handart { width: 100%; max-width: 17rem; aspect-ratio: 5 / 3.6; margin: .2rem auto 0; display: block; }
 .seats { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .5rem; } .seats li { padding: .1rem .8rem; border-radius: 2rem; background: var(--pap); font-weight: 800; } .seats .now { background: var(--ink); color: var(--pap); } .seats .gone { opacity: .6; text-decoration: line-through; }
@@ -112,7 +114,7 @@ dialog .btn { border-color: #efe9f4; }
 @media (max-height: 30rem) and (min-width: 40rem) {
   .panel { position: fixed; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .panel > * { width: 100%; max-width: 52rem; margin-inline: auto; }
-  .mid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1.2rem; padding-block: .4rem; } .peek { display: none; }
+  .mid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1.2rem; padding-block: .4rem; } #today .mid { display: grid; min-height: auto; } #today .peek { display: none; } #dayrow { max-width: 16rem; } .won canvas { flex-basis: 4rem; }
   .card { padding-block: .6rem; } #handart { max-width: 14rem; }
   #playlists { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #stk { width: 34rem; } #stk .stack { grid-template-columns: 11rem minmax(0, 1fr); gap: .5rem 1rem; padding-right: 3.6rem; } #stk .stack > canvas { grid-row: 1 / 5; width: 100%; }
